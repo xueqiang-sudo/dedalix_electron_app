@@ -54,6 +54,27 @@ contextBridge.exposeInMainWorld('electronAPI', {
         onError: (callback: (msg: string) => void) => {
             printerErrorCallbacks.push(callback);
         },
+        // ─── Paper Size Management (Windows Custom Forms) ───
+        paperSize: {
+            /**
+             * List all paper sizes (forms) for a printer
+             * @returns Array<{name: string, width_mm: number, height_mm: number, isCustom: boolean}>
+             */
+            list: (printerName: string) => ipcRenderer.invoke('paper-size:list', printerName),
+            /**
+             * Add a custom paper size (form) to a printer
+             * @param formName - Custom paper name (e.g., '40x30标签')
+             * @param widthMm - Width in millimeters
+             * @param heightMm - Height in millimeters
+             */
+            add: (printerName: string, formName: string, widthMm: number, heightMm: number) =>
+                ipcRenderer.invoke('paper-size:add', printerName, formName, widthMm, heightMm),
+            /**
+             * Remove a custom paper size (form) from a printer
+             */
+            remove: (printerName: string, formName: string) =>
+                ipcRenderer.invoke('paper-size:delete', printerName, formName),
+        },
     },
     device: {
         getInfo: () => ipcRenderer.invoke('device:get-info'),

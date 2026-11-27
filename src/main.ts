@@ -18,6 +18,7 @@ import {pathToFileURL} from 'url';
 // These are CommonJS modules, use require()
 const ScaleService = require('./services/scale-service');
 const PrinterService = require('./services/printer-service');
+const PaperSizeService = require('./services/paper-size-service');
 
 import {
     registerProtocol,
@@ -189,6 +190,33 @@ ipcMain.handle('printer:print-label', async (_event, printerId: string, labelCon
 ipcMain.handle('printer:get-status', () => {
     if (!printerService) return {connected: false, printers: []};
     return printerService.getStatus();
+});
+
+// ─── IPC: Paper Size Management ─────────────────────────────────────────
+const paperSizeService = new PaperSizeService();
+
+ipcMain.handle('paper-size:list', async (_event, printerName: string) => {
+    try {
+        return await paperSizeService.listForms(printerName);
+    } catch (err: any) {
+        throw new Error(`列出纸张尺寸失败: ${err.message}`);
+    }
+});
+
+ipcMain.handle('paper-size:add', async (_event, printerName: string, formName: string, widthMm: number, heightMm: number) => {
+    try {
+        return await paperSizeService.addForm(printerName, formName, widthMm, heightMm);
+    } catch (err: any) {
+        throw new Error(`添加纸张尺寸失败: ${err.message}`);
+    }
+});
+
+ipcMain.handle('paper-size:delete', async (_event, printerName: string, formName: string) => {
+    try {
+        return await paperSizeService.deleteForm(printerName, formName);
+    } catch (err: any) {
+        throw new Error(`删除纸张尺寸失败: ${err.message}`);
+    }
 });
 
 // ─── IPC: Device info ───────────────────────────────────────────────────
