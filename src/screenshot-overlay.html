@@ -420,12 +420,19 @@ canvas { position: absolute; top: 0; left: 0; }
                 hint.style.display = 'none';
                 sizeLabel.style.display = 'none';
                 magnifier.style.display = 'none';
-                // Show toolbar
+                // Show toolbar — 右对齐选择框 (WeChat style)
                 toolbar.style.display = 'flex';
                 var tbTop = offY + r.y + r.h + 8;
                 if (tbTop + 50 > window.innerHeight) tbTop = offY + r.y - 48;
-                toolbar.style.left = (offX + r.x) + 'px';
                 toolbar.style.top = tbTop + 'px';
+                // Remove left positioning, use right alignment
+                toolbar.style.left = '';
+                // Wait for layout to get actual toolbar width
+                requestAnimationFrame(function() {
+                    var tbW = toolbar.offsetWidth;
+                    var selRight = offX + r.x + r.w;
+                    toolbar.style.left = (selRight - tbW) + 'px';
+                });
             } else {
                 updateDims(null);
             }
