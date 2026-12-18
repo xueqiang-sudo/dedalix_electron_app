@@ -18,6 +18,11 @@ appId: cn.optibot.dedalix
 productName: Dedalix
 copyright: Copyright © 2024 Dedalix
 
+# 用现代 signtool（Windows Kits 10.0.26100.0）：默认的 legacy winCodeSign-2.6.0 里是
+# 2018 年的老 signtool，签 CI 现场生成的 CNG 私钥证书会报 "A required function is not present"
+toolsets:
+  winCodeSign: "1.1.0"
+
 directories:
   output: build_dist
   buildResources: resources
