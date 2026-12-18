@@ -72,6 +72,62 @@ jobs:
             build_dist/latest.yml
           retention-days: 30
 
+  # ── Microsoft Store MSIX 包（仅手动触发，日常 push 不跑）──────────────
+  # 无需任何 Secrets：每次构建在 CI 内现场生成自签名证书（Subject 自动读取
+  # electron-builder.msix.yml 的 publisher，与 manifest 保持一致），签名完即弃。
+  # 副产物 Dedalix-signing.cer 随 artifact 一起下载，侧载安装前先信任它。
+  # 正式提审时把 Partner Center 的 Identity Name / Publisher 填进 msix 配置即可，
+  # 证书会自动用新 Subject 重新生成（微软认证通过后会用自己的证书重签）。
+  build-msix:
+    name: Build MSIX (Microsoft Store)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: |
+          npm cache clean --force
+          npm install
+
+      - name: Generate self-signed signing certificate
+        shell: pwsh
+        run: |
+          # 从 electron-builder.msix.yml 读取 publisher 作为证书 Subject（必须与 manifest 逐字符一致）
+          $publisher = ((Get-Content electron-builder.msix.yml) | Where-Object { $_ -match '^\s*publisher:' }) -replace '^\s*publisher:\s*', ''
+          $subject = $publisher.Trim()
+          if (-not $subject) { throw "publisher not found in electron-builder.msix.yml" }
+          Write-Host "Signing cert subject: $subject"
+
+          $pwd = ConvertTo-SecureString -String "ci-signing" -Force -AsPlainText
+          $cert = New-SelfSignedCertificate -Type Custom -Subject $subject `
+            -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My
+          Export-PfxCertificate -Cert $cert -FilePath cert.pfx -Password $pwd
+          Export-Certificate -Cert $cert -FilePath Dedalix-signing.cer
+
+          "CSC_LINK=$PWD\cert.pfx" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CSC_KEY_PASSWORD=ci-signing" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Build MSIX package
+        run: npm run dist:msix
+
+      - name: Upload MSIX artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dedalix-MSIX-${{ github.sha }}
+          path: |
+            build_dist/*.msix
+            Dedalix-signing.cer
+          retention-days: 30
+
   build-mac:
     name: Build macOS
     runs-on: macos-latest
