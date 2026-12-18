@@ -109,8 +109,10 @@ jobs:
 
           # 注意：不能用 $pwd 存密码——PowerShell 变量名不区分大小写，会覆盖内置 $PWD（当前目录）
           $certPassword = ConvertTo-SecureString -String "ci-signing" -Force -AsPlainText
-          $cert = New-SelfSignedCertificate -Type Custom -Subject $subject `
-            -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My
+          # -Type CodeSigningCert 会带 Code Signing EKU（-Type Custom 只有 KeyUsage 没有 EKU，
+          # electron-builder 26 推导 publisher 时会报 "none have the codeSigning extended key usage"）
+          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject $subject `
+            -CertStoreLocation Cert:\CurrentUser\My
           $certPath = Join-Path (Get-Location).Path 'cert.pfx'
           Export-PfxCertificate -Cert $cert -FilePath $certPath -Password $certPassword
           Export-Certificate -Cert $cert -FilePath Dedalix-signing.cer
