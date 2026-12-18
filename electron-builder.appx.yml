@@ -41,8 +41,12 @@ win:
       arch:
         - x64
 
+# 填真实值时注意：publisher 行不要加行尾注释（CI 读该行生成证书 Subject，
+# 逐字符一致性要求注释必须独立成行）
 appx:
-  identityName: DEDALIX-PLACEHOLDER        # ← Partner Center Package/Identity Name
-  publisher: CN=PLACEHOLDER-PUBLISHER-ID   # ← Partner Center Publisher
+  # Partner Center Package/Identity Name
+  identityName: DEDALIX-PLACEHOLDER
+  # Partner Center Publisher（形如 CN=50XXXXXX-XXXX-...）
+  publisher: CN=PLACEHOLDER-PUBLISHER-ID
   publisherDisplayName: Dedalix
   applicationId: Dedalix

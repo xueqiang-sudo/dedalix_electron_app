@@ -102,8 +102,11 @@ jobs:
         shell: pwsh
         run: |
           # 从 electron-builder.appx.yml 读取 publisher 作为证书 Subject（必须与 manifest 逐字符一致）
-          $publisher = ((Get-Content electron-builder.appx.yml) | Where-Object { $_ -match '^\s*publisher:' }) -replace '^\s*publisher:\s*', ''
-          $subject = $publisher.Trim()
+          # 注意要剥掉行尾注释和引号——YAML 解析器会剥，但这里读的是原文，不剥就会导致
+          # 证书 Subject 带 # 注释 ≠ manifest Publisher，AppX 签名报 0x8007000B
+          $publisher = ((Get-Content electron-builder.appx.yml) | Where-Object { $_ -match '^\s*publisher:' }) `
+            -replace '^\s*publisher:\s*', '' -replace '#.*$', ''
+          $subject = $publisher.Trim().Trim('"').Trim("'")
           if (-not $subject) { throw "publisher not found in electron-builder.appx.yml" }
           Write-Host "Signing cert subject: $subject"
 
