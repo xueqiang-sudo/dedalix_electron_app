@@ -107,14 +107,16 @@ jobs:
           if (-not $subject) { throw "publisher not found in electron-builder.appx.yml" }
           Write-Host "Signing cert subject: $subject"
 
-          $pwd = ConvertTo-SecureString -String "ci-signing" -Force -AsPlainText
+          # 注意：不能用 $pwd 存密码——PowerShell 变量名不区分大小写，会覆盖内置 $PWD（当前目录）
+          $certPassword = ConvertTo-SecureString -String "ci-signing" -Force -AsPlainText
           $cert = New-SelfSignedCertificate -Type Custom -Subject $subject `
             -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My
-          Export-PfxCertificate -Cert $cert -FilePath cert.pfx -Password $pwd
+          $certPath = Join-Path (Get-Location).Path 'cert.pfx'
+          Export-PfxCertificate -Cert $cert -FilePath $certPath -Password $certPassword
           Export-Certificate -Cert $cert -FilePath Dedalix-signing.cer
 
-          "CSC_LINK=$PWD\cert.pfx" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          "CSC_KEY_PASSWORD=ci-signing" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Add-Content -Path $env:GITHUB_ENV -Value "CSC_LINK=$certPath"
+          Add-Content -Path $env:GITHUB_ENV -Value "CSC_KEY_PASSWORD=ci-signing"
 
       - name: Build AppX package
         run: npm run dist:appx
