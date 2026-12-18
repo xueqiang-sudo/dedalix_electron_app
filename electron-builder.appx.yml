@@ -1,0 +1,43 @@
+# Microsoft Store (AppX) 打包专用配置
+# electron-builder 的 Windows Store 打包走 appx target：顶级配置键是 appx（不存在
+# msix 键，已对 26.18.0 schema 源码核实）。产物为 .appx，Partner Center 接受该格式，
+# 认证通过后微软会用官方证书重签——即"免购证书上架"路线。
+# 与 electron-builder.yml (NSIS 直发 GitHub Release) 完全独立，互不影响。
+# 用法: npm run dist:appx
+#
+# ★ 提审前必填（来源：Partner Center → App management → App identity）:
+#   - appx.identityName = Package/Identity Name（3–50 字符，仅限字母数字 . -）
+#   - appx.publisher    = Publisher（形如 "CN=50XXXXXX-..."，须与签名证书 Subject 一致）
+#   applicationId 只允许字母/数字/点、以字母开头（不能用连字符）。
+#
+# 签名：CI（build-appx job）每次构建现场生成自签名证书——Subject 自动读取本文件的
+# publisher，无需配置任何 GitHub Secrets。侧载测试前先信任随 artifact 下载的
+# Dedalix-signing.cer。本地构建可用 CSC_LINK / CSC_KEY_PASSWORD 环境变量指定证书。
+
+appId: cn.optibot.dedalix
+productName: Dedalix
+copyright: Copyright © 2024 Dedalix
+
+directories:
+  output: build_dist
+  buildResources: resources
+
+files:
+  - dist/**/*
+  - package.json
+
+extraMetadata:
+  main: dist/main.js
+
+win:
+  icon: resources/icon.ico
+  target:
+    - target: appx
+      arch:
+        - x64
+
+appx:
+  identityName: DEDALIX-PLACEHOLDER        # ← Partner Center Package/Identity Name
+  publisher: CN=PLACEHOLDER-PUBLISHER-ID   # ← Partner Center Publisher
+  publisherDisplayName: Dedalix
+  applicationId: Dedalix
