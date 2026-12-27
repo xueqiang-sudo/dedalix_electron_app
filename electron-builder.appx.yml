@@ -45,8 +45,8 @@ win:
 # 逐字符一致性要求注释必须独立成行）
 appx:
   # Partner Center Package/Identity Name
-  identityName: DEDALIX-PLACEHOLDER
-  # Partner Center Publisher（形如 CN=50XXXXXX-XXXX-...）
-  publisher: CN=PLACEHOLDER-PUBLISHER-ID
-  publisherDisplayName: Dedalix
+  identityName: BeijingYunzhiTechnologyCo.Dedalix
+  # Partner Center Publisher
+  publisher: CN=E9F710A0-5067-42E5-914C-0C2F2A73963B
+  publisherDisplayName: Beijing Yunzhi Technology Co., Ltd
   applicationId: Dedalix
